@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Hospital Management System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+
+        <!-- Emergency Banner (hidden by default) -->
+        <div id="emergencyBanner" class="emergency-banner hidden">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <strong>EMERGENCY ALERT:</strong>
+            <span id="emergencyBannerText">Critical symptoms detected. Please call 911 or go to the nearest Emergency Room immediately.</span>
+            <button onclick="document.getElementById('emergencyBanner').classList.add('hidden')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <h2>Aura Health</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-tab active" data-tab="consult">
+                    <i class="fa-solid fa-message"></i> Consult
+                </a>
+                <a href="#" class="nav-tab" data-tab="records">
+                    <i class="fa-solid fa-file-medical"></i> Records
+                </a>
+                <a href="#" class="nav-tab" data-tab="appointments">
+                    <i class="fa-solid fa-calendar-check"></i> Appointments
+                </a>
+                <a href="#" class="nav-tab" data-tab="doctors">
+                    <i class="fa-solid fa-user-doctor"></i> Doctors
+                </a>
+                <a href="#" class="nav-tab" data-tab="knowledge">
+                    <i class="fa-solid fa-book-medical"></i> Knowledge
+                </a>
+                <a href="#" class="nav-tab" data-tab="notifications">
+                    <i class="fa-solid fa-bell"></i> Notifications
+                    <span class="notif-dot" id="notifDot"></span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=2563eb&color=fff" alt="User">
+                    <div class="user-info">
+                        <span class="name">John Doe</span>
+                        <span class="status">Patient</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="content-header">
+                <div class="header-info">
+                    <h1 id="viewTitle">Healthcare Assistant</h1>
+                    <p id="viewSubtitle">Powered by Agentic AI Framework — 10 Specialized Agents</p>
+                </div>
+                <div class="header-actions">
+                    <button class="new-chat-btn" id="newChatBtn">
+                        <i class="fa-solid fa-plus"></i> New Chat
+                    </button>
+                </div>
+            </header>
+
+            <!-- ── Consult (Chat) Tab ─────────────────────────────── -->
+            <div class="tab-view active" id="consultView">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message assistant">
+                        <div class="message-avatar">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-header">
+                                <span class="agent-badge">System</span>
+                            </div>
+                            <p>Hello John! I'm Aura, your AI-powered hospital assistant. I coordinate multiple specialized agents to help you — describe your symptoms, ask a medical question, or request an appointment. How can I help you today?</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <input type="text" id="userInput" placeholder="Describe your symptoms or ask a question..." autocomplete="off">
+                        <button id="sendBtn" class="send-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="input-footer">
+                        <span><i class="fa-solid fa-shield-halved"></i> Secure & Confidential</span>
+                        <span class="sep">·</span>
+                        <span><i class="fa-solid fa-diagram-project"></i> Multi-Agent Pipeline</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Records Tab ───────────────────────────────────────── -->
+            <div class="tab-view" id="recordsView">
+                <div class="view-body">
+                    <div class="section-card">
+                        <h3>Patient Medical Records</h3>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Medical History</th>
+                                        <th>Allergies</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recordsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Appointments Tab ──────────────────────────────────── -->
+            <div class="tab-view" id="appointmentsView">
+                <div class="view-body grid-layout">
+                    <div class="section-card">
+                        <h3>Book an Appointment</h3>
+                        <form id="appointmentForm" class="styled-form">
+                            <div class="form-group">
+                                <label for="ptName">Patient Name</label>
+                                <input type="text" id="ptName" value="John Doe" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="aptDateTime">Preferred Date &amp; Time</label>
+                                <input type="datetime-local" id="aptDateTime" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="aptReason">Reason for Appointment</label>
+                                <textarea id="aptReason" placeholder="Describe your concerns..." required></textarea>
+                            </div>
+                            <button type="submit" class="submit-btn">Schedule Appointment</button>
+                        </form>
+                    </div>
+                    <div class="section-card">
+                        <h3>Upcoming Appointments</h3>
+                        <div class="appointments-list" id="appointmentsList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Doctors Tab ───────────────────────────────────────── -->
+            <div class="tab-view" id="doctorsView">
+                <div class="view-body">
+                    <div class="section-card">
+                        <h3>Available Doctors</h3>
+                        <p class="section-description">Our specialists matched to your care needs.</p>
+                        <div class="doctors-grid" id="doctorsGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Knowledge Tab ─────────────────────────────────────── -->
+            <div class="tab-view" id="knowledgeView">
+                <div class="view-body">
+                    <div class="section-card">
+                        <h3>Clinical Knowledge Base</h3>
+                        <p class="section-description">AI-matched treatment guidelines and clinical protocols.</p>
+                        <div class="knowledge-grid" id="knowledgeGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Notifications Tab ─────────────────────────────────── -->
+            <div class="tab-view" id="notificationsView">
+                <div class="view-body">
+                    <div class="section-card">
+                        <h3>Patient Notifications</h3>
+                        <p class="section-description">Appointment confirmations, lab alerts, and health reminders.</p>
+                        <div class="notifications-list" id="notificationsList"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
