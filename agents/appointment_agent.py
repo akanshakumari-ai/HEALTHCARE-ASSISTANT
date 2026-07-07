@@ -31,7 +31,7 @@ class AppointmentAgent(BaseAgent):
             await loop.run_in_executor(
                 None,
                 db.schedule_appointment,
-                state.patient_name,
+                state.patient_id,
                 slot,
                 reason,
                 doctor["name"],

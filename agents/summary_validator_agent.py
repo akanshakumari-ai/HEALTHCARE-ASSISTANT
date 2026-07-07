@@ -113,7 +113,8 @@ class SummaryValidatorAgent(BaseAgent):
 
     def _build_clinical_context(self, state: SharedState) -> str:
         parts = [
-            f"Patient: {state.patient_name}",
+            f"Patient ID: {state.patient_id}",
+            f"Patient Name: {state.patient_name}",
             f"Original message: {state.user_message}",
             f"Symptoms: {', '.join(state.symptoms) if state.symptoms else 'None reported'}",
             f"Severity: {state.severity}/10",
@@ -146,7 +147,7 @@ class SummaryValidatorAgent(BaseAgent):
         return self._build_clinical_context(state)
 
     def _fallback_response(self, state: SharedState) -> str:
-        parts = []
+        parts = [f"Hello {state.patient_name} (ID: {state.patient_id})."]
         if state.symptoms:
             parts.append(
                 f"I've reviewed your reported symptoms ({', '.join(state.symptoms[:2])}) and assessed the situation."

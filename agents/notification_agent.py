@@ -51,7 +51,7 @@ class NotificationAgent(BaseAgent):
             await loop.run_in_executor(
                 None,
                 db.add_notification,
-                state.patient_name,
+                state.patient_id,
                 message,
                 datetime.now().isoformat(),
                 "app",

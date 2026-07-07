@@ -53,6 +53,7 @@ def get_client() -> Optional[genai.Client]:
 
 class ChatRequest(BaseModel):
     message: str
+    patient_id: str = "P001"
     patient_name: str = "John Doe"
 
 
@@ -123,6 +124,7 @@ async def chat(request: ChatRequest):
     try:
         state = await orchestrator.run(
             message=request.message,
+            patient_id=request.patient_id,
             patient_name=request.patient_name,
             conversation_history=conversation_history,
         )

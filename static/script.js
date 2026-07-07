@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
             <div class="message-content">
                 <div class="message-header"><span class="agent-badge">System</span></div>
-                <p>Hello John! I'm Aura, your AI-powered hospital assistant. I coordinate multiple specialized agents to help you — describe your symptoms, ask a medical question, or request an appointment. How can I help you today?</p>
+                <p>Hello John (ID: P001)! I'm Aura, your AI-powered hospital assistant. I coordinate multiple specialized agents to help you — describe your symptoms, ask a medical question, or request an appointment. How can I help you today?</p>
             </div>
         </div>`;
 
@@ -345,7 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text, patient_name: 'John Doe' }),
+                body: JSON.stringify({ message: text, patient_id: 'P001', patient_name: 'John Doe' }),
             });
             const data = await res.json();
             removeTypingIndicator(typingId);

@@ -10,7 +10,7 @@ class LabReportsAgent(BaseAgent):
         try:
             loop = asyncio.get_event_loop()
             reports = await loop.run_in_executor(
-                None, db.get_patient_lab_reports, state.patient_name
+                None, db.get_patient_lab_reports, state.patient_id
             )
             state.lab_reports = reports or []
         except Exception as exc:

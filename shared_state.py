@@ -64,6 +64,7 @@ def infer_symptom_category(message: str, symptoms: list) -> str:
 @dataclass
 class SharedState:
     # ── Input ───────────────────────────────────────────────────────
+    patient_id: str = ""
     patient_name: str = "John Doe"
     user_message: str = ""
     conversation_history: List[Dict] = field(default_factory=list)

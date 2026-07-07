@@ -19,6 +19,7 @@ def init_db():
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS patients (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            patient_id TEXT UNIQUE,
             name TEXT NOT NULL,
             age INTEGER,
             medical_history TEXT,
@@ -29,10 +30,12 @@ def init_db():
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS appointments (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            appointment_id TEXT UNIQUE,
             patient_id INTEGER,
             date_time TEXT NOT NULL,
             reason TEXT,
             status TEXT DEFAULT 'Scheduled',
+            doctor_id TEXT,
             doctor_name TEXT,
             doctor_specialty TEXT,
             FOREIGN KEY (patient_id) REFERENCES patients (id)
@@ -53,6 +56,7 @@ def init_db():
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS doctors (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            doctor_id TEXT UNIQUE,
             name TEXT NOT NULL,
             specialty TEXT NOT NULL,
             available_slots TEXT,
@@ -98,44 +102,53 @@ def init_db():
     cursor.execute("SELECT COUNT(*) FROM patients")
     if cursor.fetchone()[0] == 0:
         cursor.execute('''
-            INSERT INTO patients (name, age, medical_history, allergies)
-            VALUES ('John Doe', 45, 'Hypertension, Type 2 Diabetes', 'Penicillin')
+            INSERT INTO patients (patient_id, name, age, medical_history, allergies)
+            VALUES ('P001', 'John Doe', 45, 'Hypertension, Type 2 Diabetes', 'Penicillin')
         ''')
         cursor.execute('''
-            INSERT INTO patients (name, age, medical_history, allergies)
-            VALUES ('Jane Smith', 32, 'Asthma', 'None')
+            INSERT INTO patients (patient_id, name, age, medical_history, allergies)
+            VALUES ('P002', 'Alice Smith', 32, 'Asthma', 'None')
         ''')
 
     # ── Seed doctors ────────────────────────────────────────────────
     cursor.execute("SELECT COUNT(*) FROM doctors")
     if cursor.fetchone()[0] == 0:
         doctors = [
-            ("Dr. Sarah Chen",     "Cardiology",        json.dumps(["2026-07-04T09:00", "2026-07-04T14:00", "2026-07-05T10:00"]), "+1-555-0101"),
-            ("Dr. Michael Patel",  "General Medicine",  json.dumps(["2026-07-04T08:00", "2026-07-04T11:00", "2026-07-04T16:00"]), "+1-555-0102"),
-            ("Dr. Emily Rodriguez","Neurology",         json.dumps(["2026-07-05T09:30", "2026-07-06T14:00"]),                    "+1-555-0103"),
-            ("Dr. James Wilson",   "Pulmonology",       json.dumps(["2026-07-04T13:00", "2026-07-05T11:00"]),                    "+1-555-0104"),
-            ("Dr. Priya Sharma",   "Endocrinology",     json.dumps(["2026-07-05T10:00", "2026-07-07T09:00"]),                    "+1-555-0105"),
-            ("Dr. Robert Kim",     "Emergency Medicine",json.dumps(["2026-07-04T07:00", "2026-07-04T15:00", "2026-07-04T20:00"]),"+1-555-0106"),
-            ("Dr. Lisa Thompson",  "Orthopedics",       json.dumps(["2026-07-06T09:00", "2026-07-07T14:00"]),                    "+1-555-0107"),
-            ("Dr. Ahmed Hassan",   "Gastroenterology",  json.dumps(["2026-07-05T08:00", "2026-07-06T11:00"]),                    "+1-555-0108"),
+            ("D101", "Dr. Sarah Chen",     "Cardiology",        json.dumps(["2026-07-04T09:00", "2026-07-04T14:00", "2026-07-05T10:00"]), "+1-555-0101"),
+            ("D102", "Dr. Michael Patel",  "General Medicine",  json.dumps(["2026-07-04T08:00", "2026-07-04T11:00", "2026-07-04T16:00"]), "+1-555-0102"),
+            ("D103", "Dr. Emily Rodriguez","Neurology",         json.dumps(["2026-07-05T09:30", "2026-07-06T14:00"]),                    "+1-555-0103"),
+            ("D104", "Dr. James Wilson",   "Pulmonology",       json.dumps(["2026-07-04T13:00", "2026-07-05T11:00"]),                    "+1-555-0104"),
+            ("D105", "Dr. Priya Sharma",   "Endocrinology",     json.dumps(["2026-07-05T10:00", "2026-07-07T09:00"]),                    "+1-555-0105"),
+            ("D106", "Dr. Robert Kim",     "Emergency Medicine",json.dumps(["2026-07-04T07:00", "2026-07-04T15:00", "2026-07-04T20:00"]),"+1-555-0106"),
+            ("D107", "Dr. Lisa Thompson",  "Orthopedics",       json.dumps(["2026-07-06T09:00", "2026-07-07T14:00"]),                    "+1-555-0107"),
+            ("D108", "Dr. Ahmed Hassan",   "Gastroenterology",  json.dumps(["2026-07-05T08:00", "2026-07-06T11:00"]),                    "+1-555-0108"),
         ]
         cursor.executemany(
-            "INSERT INTO doctors (name, specialty, available_slots, contact) VALUES (?, ?, ?, ?)",
+            "INSERT INTO doctors (doctor_id, name, specialty, available_slots, contact) VALUES (?, ?, ?, ?, ?)",
             doctors
         )
+
+    # ── Seed appointments for P001 ────────────────────────────────
+    cursor.execute("SELECT COUNT(*) FROM appointments")
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("SELECT id FROM patients WHERE patient_id = 'P001'")
+        john = cursor.fetchone()
+        if john:
+            # Seed the specific appointment A101
+            cursor.execute("""
+                INSERT INTO appointments (appointment_id, patient_id, date_time, reason, doctor_id, doctor_name, doctor_specialty)
+                VALUES ('A101', ?, '2026-07-10 09:00', 'Routine checkup', 'D101', 'Dr. Sarah Chen', 'Cardiology')
+            """, (john["id"],))
 
     # ── Seed lab reports for John Doe ────────────────────────────────
     cursor.execute("SELECT COUNT(*) FROM lab_reports")
     if cursor.fetchone()[0] == 0:
-        cursor.execute("SELECT id FROM patients WHERE name = 'John Doe'")
+        cursor.execute("SELECT id FROM patients WHERE patient_id = 'P001'")
         john = cursor.fetchone()
         if john:
             lab_data = [
-                (john["id"], "Blood Glucose",  "128 mg/dL (Slightly elevated)", "2026-06-15", "Borderline"),
-                (john["id"], "HbA1c",          "7.2%",                          "2026-06-15", "Borderline"),
-                (john["id"], "Blood Pressure", "142/88 mmHg",                   "2026-06-20", "Elevated"),
-                (john["id"], "Cholesterol",    "195 mg/dL",                     "2026-06-15", "Normal"),
-                (john["id"], "ECG",            "Normal sinus rhythm",           "2026-05-10", "Normal"),
+                (john["id"], "Blood Test",     "Normal",                        "2026-06-15", "Completed"),
+                (john["id"], "ECG",            "Normal sinus rhythm",           "2026-05-10", "Completed"),
             ]
             cursor.executemany(
                 "INSERT INTO lab_reports (patient_id, test_name, result, date, status) VALUES (?, ?, ?, ?, ?)",
@@ -148,10 +161,10 @@ def init_db():
 
 # ── Patient helpers ──────────────────────────────────────────────────
 
-def get_patient_history(name: str):
+def get_patient_history(patient_id: str):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT * FROM patients WHERE name LIKE ?", ('%' + name + '%',))
+    cursor.execute("SELECT * FROM patients WHERE patient_id = ?", (patient_id,))
     patient = cursor.fetchone()
     conn.close()
     return dict(patient) if patient else None
@@ -166,12 +179,12 @@ def get_all_patients():
     return patients
 
 
-def add_patient(name: str, age: int, medical_history: str, allergies: str):
+def add_patient(patient_id: str, name: str, age: int, medical_history: str, allergies: str):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "INSERT INTO patients (name, age, medical_history, allergies) VALUES (?, ?, ?, ?)",
-        (name, age, medical_history, allergies)
+        "INSERT INTO patients (patient_id, name, age, medical_history, allergies) VALUES (?, ?, ?, ?, ?)",
+        (patient_id, name, age, medical_history, allergies)
     )
     conn.commit()
     conn.close()
@@ -180,25 +193,25 @@ def add_patient(name: str, age: int, medical_history: str, allergies: str):
 
 # ── Appointment helpers ──────────────────────────────────────────────
 
-def schedule_appointment(patient_name: str, date_time: str, reason: str,
+def schedule_appointment(patient_id: str, date_time: str, reason: str,
                          doctor_name: str = None, doctor_specialty: str = None):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id FROM patients WHERE name LIKE ?", ('%' + patient_name + '%',))
+    cursor.execute("SELECT id FROM patients WHERE patient_id = ?", (patient_id,))
     patient = cursor.fetchone()
     if patient:
-        patient_id = patient["id"]
+        p_id = patient["id"]
     else:
         cursor.execute(
-            "INSERT INTO patients (name, age, medical_history, allergies) VALUES (?, ?, ?, ?)",
-            (patient_name, 0, "Unknown", "Unknown")
+            "INSERT INTO patients (patient_id, name, age, medical_history, allergies) VALUES (?, ?, ?, ?, ?)",
+            (patient_id, "Unknown", 0, "Unknown", "Unknown")
         )
-        patient_id = cursor.lastrowid
+        p_id = cursor.lastrowid
 
     cursor.execute('''
         INSERT INTO appointments (patient_id, date_time, reason, doctor_name, doctor_specialty)
         VALUES (?, ?, ?, ?, ?)
-    ''', (patient_id, date_time, reason, doctor_name, doctor_specialty))
+    ''', (p_id, date_time, reason, doctor_name, doctor_specialty))
     conn.commit()
     conn.close()
     return True
@@ -208,7 +221,8 @@ def get_all_appointments():
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('''
-        SELECT a.id, p.name as patient_name, a.date_time, a.reason, a.status,
+        SELECT a.id, a.appointment_id, p.patient_id, a.doctor_id, a.date_time as slot,
+               p.name as patient_name, a.date_time, a.reason, a.status,
                a.doctor_name, a.doctor_specialty
         FROM appointments a
         JOIN patients p ON a.patient_id = p.id
@@ -232,16 +246,17 @@ def get_all_doctors():
 
 # ── Lab report helpers ───────────────────────────────────────────────
 
-def get_patient_lab_reports(patient_name: str):
+def get_patient_lab_reports(patient_id: str):
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute('''
-        SELECT lr.id, lr.test_name, lr.result, lr.date, lr.status
+        SELECT lr.id, p.patient_id, lr.test_name, lr.status,
+               lr.result, lr.date
         FROM lab_reports lr
         JOIN patients p ON lr.patient_id = p.id
-        WHERE p.name LIKE ?
+        WHERE p.patient_id = ?
         ORDER BY lr.date DESC
-    ''', ('%' + patient_name + '%',))
+    ''', (patient_id,))
     reports = [dict(row) for row in cursor.fetchall()]
     conn.close()
     return reports
@@ -249,23 +264,23 @@ def get_patient_lab_reports(patient_name: str):
 
 # ── Lab test (scheduling) helpers ────────────────────────────────────
 
-def schedule_lab_test(patient_name: str, test_name: str, scheduled_date: str):
+def schedule_lab_test(patient_id: str, test_name: str, scheduled_date: str):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id FROM patients WHERE name LIKE ?", ('%' + patient_name + '%',))
+    cursor.execute("SELECT id FROM patients WHERE patient_id = ?", (patient_id,))
     patient = cursor.fetchone()
     if patient:
-        patient_id = patient["id"]
+        p_id = patient["id"]
     else:
         cursor.execute(
-            "INSERT INTO patients (name, age, medical_history, allergies) VALUES (?, ?, ?, ?)",
-            (patient_name, 0, "Unknown", "Unknown")
+            "INSERT INTO patients (patient_id, name, age, medical_history, allergies) VALUES (?, ?, ?, ?, ?)",
+            (patient_id, "Unknown", 0, "Unknown", "Unknown")
         )
-        patient_id = cursor.lastrowid
+        p_id = cursor.lastrowid
 
     cursor.execute(
         "INSERT INTO lab_tests (patient_id, test_name, scheduled_date) VALUES (?, ?, ?)",
-        (patient_id, test_name, scheduled_date)
+        (p_id, test_name, scheduled_date)
     )
     conn.commit()
     test_id = cursor.lastrowid
@@ -289,40 +304,40 @@ def get_all_lab_tests():
 
 # ── Notification helpers ─────────────────────────────────────────────
 
-def add_notification(patient_name: str, message: str, sent_at: str, channel: str = "app"):
+def add_notification(patient_id: str, message: str, sent_at: str, channel: str = "app"):
     conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute("SELECT id FROM patients WHERE name LIKE ?", ('%' + patient_name + '%',))
+    cursor.execute("SELECT id FROM patients WHERE patient_id = ?", (patient_id,))
     patient = cursor.fetchone()
     if patient:
-        patient_id = patient["id"]
+        p_id = patient["id"]
     else:
         cursor.execute(
-            "INSERT INTO patients (name, age, medical_history, allergies) VALUES (?, ?, ?, ?)",
-            (patient_name, 0, "Unknown", "Unknown")
+            "INSERT INTO patients (patient_id, name, age, medical_history, allergies) VALUES (?, ?, ?, ?, ?)",
+            (patient_id, "Unknown", 0, "Unknown", "Unknown")
         )
-        patient_id = cursor.lastrowid
+        p_id = cursor.lastrowid
 
     cursor.execute(
         "INSERT INTO notifications (patient_id, message, sent_at, channel) VALUES (?, ?, ?, ?)",
-        (patient_id, message, sent_at, channel)
+        (p_id, message, sent_at, channel)
     )
     conn.commit()
     conn.close()
     return True
 
 
-def get_all_notifications(patient_name: str = None):
+def get_all_notifications(patient_id: str = None):
     conn = get_db_connection()
     cursor = conn.cursor()
-    if patient_name:
+    if patient_id:
         cursor.execute('''
             SELECT n.id, p.name as patient_name, n.message, n.sent_at, n.channel
             FROM notifications n
             JOIN patients p ON n.patient_id = p.id
-            WHERE p.name LIKE ?
+            WHERE p.patient_id = ?
             ORDER BY n.sent_at DESC
-        ''', ('%' + patient_name + '%',))
+        ''', (patient_id,))
     else:
         cursor.execute('''
             SELECT n.id, p.name as patient_name, n.message, n.sent_at, n.channel

@@ -198,10 +198,12 @@ class Orchestrator:
     async def run(
         self,
         message: str,
+        patient_id: str = "P001",
         patient_name: str = "John Doe",
         conversation_history: list = None,
     ) -> SharedState:
         state = SharedState(
+            patient_id=patient_id,
             patient_name=patient_name,
             user_message=message,
             conversation_history=conversation_history or [],

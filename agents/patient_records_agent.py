@@ -10,9 +10,13 @@ class PatientRecordsAgent(BaseAgent):
         try:
             loop = asyncio.get_event_loop()
             patient = await loop.run_in_executor(
-                None, db.get_patient_history, state.patient_name
+                None, db.get_patient_history, state.patient_id
             )
-            state.patient_history = patient or {}
+            if patient:
+                state.patient_history = patient
+                state.patient_name = patient.get("name", state.patient_name)
+            else:
+                state.patient_history = {}
         except Exception as exc:
             state.errors["PatientRecordsAgent"] = str(exc)
         return state

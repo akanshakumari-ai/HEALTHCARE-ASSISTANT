@@ -11,6 +11,11 @@ class LabSchedulingAgent(BaseAgent):
         try:
             # Determine which test is needed
             if state.ecg_needed:
+                # Check if ECG already exists
+                has_ecg = any("ecg" in r.get("test_name", "").lower() for r in state.lab_reports)
+                if has_ecg:
+                    state.agent_trace[-1] += " [skipped: ECG already exists]"
+                    return state
                 test_name = "12-Lead ECG"
             else:
                 test_name = "Complete Blood Panel"
@@ -27,7 +32,7 @@ class LabSchedulingAgent(BaseAgent):
 
             loop = asyncio.get_event_loop()
             test_id = await loop.run_in_executor(
-                None, db.schedule_lab_test, state.patient_name, test_name, scheduled_str
+                None, db.schedule_lab_test, state.patient_id, test_name, scheduled_str
             )
 
             state.scheduled_lab_test = {
